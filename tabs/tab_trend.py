@@ -10,7 +10,7 @@ from utils import fmt_price, ym_to_str
 
 def render_tab_trend(df_area: pd.DataFrame, selected_area: str):
     st.subheader("단지별 가격 추이 비교 차트")
-    st.markdown("최대 **5개** 단지의 2006~2025년 월별 평균 거래가를 비교합니다.")
+    st.markdown("최대 **5개** 단지의 전 기간 월별 평균 거래가를 비교합니다.")
 
     # ── 단지 추가 UI ──────────────────────────────────────────────
     with st.expander(
@@ -142,7 +142,7 @@ def render_tab_trend(df_area: pd.DataFrame, selected_area: str):
 
     fig.update_layout(
         title=dict(
-            text="단지별 월별 평균 거래가 추이 (2006~2025)",
+            text="단지별 월별 평균 거래가 추이",
             font=dict(size=16),
         ),
         xaxis_title="계약년월",

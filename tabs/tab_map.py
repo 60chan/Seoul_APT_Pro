@@ -1,7 +1,7 @@
 import pandas as pd
 import streamlit as st
 
-from utils import fmt_price
+from utils import fmt_price, select_year
 
 
 def render_tab_map(df_area: pd.DataFrame, selected_area: str):
@@ -21,12 +21,16 @@ def render_tab_map(df_area: pd.DataFrame, selected_area: str):
     # ─── 필터: 연도, 구, 보기 모드 ──────────────────────────────
     col1, col2, col3 = st.columns([1, 1, 1])
     with col1:
-        year_map = st.slider("연도", 2006, 2025, 2024, key="map_year")
+        year_map = select_year(df_area, key="map_year", label="연도")
     with col2:
         gu_list = sorted(df_area["구"].dropna().unique().tolist())
         gu_map = st.selectbox("구", gu_list, key="map_gu")
     with col3:
         view_mode = st.radio("비교 기준", ["구 대장 기준", "동 대장 기준"], key="map_view_mode", horizontal=True)
+
+    if year_map is None:
+        st.warning(f"{selected_area} 해당 데이터가 없습니다.")
+        return
 
     # ─── 데이터 필터링 및 단지별 집계 ───────────────────────────
     df_map = df_area[(df_area["_년도"] == year_map) & (df_area["구"] == gu_map)]

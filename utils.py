@@ -1,4 +1,22 @@
 import pandas as pd
+import streamlit as st
+
+
+def select_year(df_area: pd.DataFrame, key: str, label: str = "연도 선택"):
+    """데이터에 실제 존재하는 연도로 연도 선택 위젯을 만든다.
+
+    - 연도가 여러 개면 슬라이더(기본값=최신 연도)
+    - 1개뿐이면 슬라이더 대신 안내 문구 + 그 연도 반환 (슬라이더 min==max 오류 방지)
+    - 데이터가 없으면 None 반환
+    """
+    ys = pd.to_numeric(df_area["_년도"], errors="coerce").dropna()
+    years = sorted({int(y) for y in ys})
+    if not years:
+        return None
+    if len(years) == 1:
+        st.caption(f"📅 {label}: **{years[0]}년** (이 면적 구간은 {years[0]}년 데이터만 있습니다)")
+        return years[0]
+    return st.slider(label, min(years), max(years), max(years), key=key)
 
 
 def get_area_cat(area) -> str | None:

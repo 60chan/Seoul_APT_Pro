@@ -1,7 +1,7 @@
 import streamlit as st
 
 from data_loader import agg_complex
-from utils import add_display_cols
+from utils import add_display_cols, select_year
 
 
 def render_tab_ranking(df_area: "pd.DataFrame", selected_area: str):
@@ -10,12 +10,16 @@ def render_tab_ranking(df_area: "pd.DataFrame", selected_area: str):
 
     col_y, col_m = st.columns([3, 1])
     with col_y:
-        year1 = st.slider("연도 선택", 2006, 2025, 2024, key="tab1_year")
+        year1 = select_year(df_area, key="tab1_year")
     with col_m:
         min_count = st.slider(
             "최소 거래건수", min_value=1, max_value=50, value=3, step=1,
             key="tab1_min",
         )
+
+    if year1 is None:
+        st.warning(f"{selected_area} 해당 데이터가 없습니다.")
+        return
 
     df1 = df_area[df_area["_년도"] == year1]
 

@@ -3,7 +3,7 @@ import plotly.graph_objects as go
 
 from config import CHART_COLORS
 from data_loader import agg_complex, top1_per_gu, top1_per_dong, compute_hierarchy
-from utils import add_display_cols, fmt_price
+from utils import add_display_cols, fmt_price, select_year
 
 
 def render_tab_champion(df_area: "pd.DataFrame", selected_area: str):
@@ -11,7 +11,7 @@ def render_tab_champion(df_area: "pd.DataFrame", selected_area: str):
 
     col_y2, col_g2 = st.columns([1, 2])
     with col_y2:
-        year2 = st.slider("연도 선택", 2006, 2025, 2024, key="tab2_year")
+        year2 = select_year(df_area, key="tab2_year")
     with col_g2:
         gu_options = ["전체"] + sorted(df_area["구"].dropna().unique().tolist())
         selected_gu2 = st.selectbox("구 선택", gu_options, key="tab2_gu")
@@ -20,6 +20,10 @@ def render_tab_champion(df_area: "pd.DataFrame", selected_area: str):
         "최소 거래건수 (서열화 기준)", min_value=1, max_value=30, value=3, step=1,
         key="tab2_min",
     )
+
+    if year2 is None:
+        st.warning(f"{selected_area} 해당 데이터가 없습니다.")
+        return
 
     df2 = df_area[df_area["_년도"] == year2]
 
