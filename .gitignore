@@ -1,0 +1,6 @@
+.env
+__pycache__/
+*.pyc
+geocode_cache.json
+.streamlit/secrets.toml
+매매실거래가/
