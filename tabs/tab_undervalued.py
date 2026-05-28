@@ -238,17 +238,13 @@ def render_tab_undervalued(df_area: pd.DataFrame, selected_area: str):
 
 
 def _render_map(df_top: pd.DataFrame, selected_gu: str, level: str):
-    import os
+    from api_keys import get_api_key
 
-    api_key = None
-    try:
-        api_key = st.secrets.get("KAKAO_API_KEY")
-    except Exception:
-        pass
+    api_key = get_api_key("KAKAO_API_KEY")
     if not api_key:
-        api_key = os.environ.get("KAKAO_API_KEY")
-    if not api_key:
-        st.warning("카카오 API 키가 설정되지 않아 지도를 표시할 수 없습니다.")
+        st.warning(
+            "카카오 API 키가 없습니다. 사이드바 '🔑 API 키 설정'에서 입력하세요."
+        )
         return
 
     geo = df_top[

@@ -124,11 +124,16 @@ def load_data() -> pd.DataFrame:
     """
     csv_df = _load_csv_data()
 
-    # API 키가 없으면 CSV만 반환
-    api_key = os.getenv("MOLIT_API_KEY", "")
-    if not api_key or api_key == "여기에_공공데이터포털_인코딩_서비스키_입력":
+    # API 키가 없으면 CSV만 반환 (세션 입력 > secrets > .env)
+    from api_keys import get_api_key
+
+    api_key = get_api_key("MOLIT_API_KEY")
+    if not api_key:
         if csv_df.empty:
-            st.info("💡 CSV 데이터가 없습니다. .env에 MOLIT_API_KEY를 설정하면 API에서 데이터를 가져옵니다.")
+            st.info(
+                "💡 데이터가 없습니다. 사이드바 '🔑 API 키 설정'에서 MOLIT_API_KEY를 "
+                "입력하면 API에서 최신 실거래가를 가져옵니다."
+            )
         return csv_df
 
     # CSV 최대 연월 이후부터 현재까지 API로 보충
@@ -161,7 +166,7 @@ def load_data() -> pd.DataFrame:
     from api_loader import fetch_api_data, process_api_df
 
     st.info(f"📡 API로 {start_ym[:4]}-{start_ym[4:]} ~ {current_ym[:4]}-{current_ym[4:]} 데이터를 보충합니다.")
-    api_raw = fetch_api_data(start_ym, current_ym)
+    api_raw = fetch_api_data(start_ym, current_ym, api_key)
     api_df = process_api_df(api_raw)
 
     if api_df.empty:

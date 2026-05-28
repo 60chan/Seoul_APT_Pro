@@ -1,8 +1,6 @@
 """국토교통부 아파트매매 실거래가 공공데이터 API 연동 모듈."""
 
-import os
 import time
-from datetime import datetime
 
 import pandas as pd
 import requests
@@ -96,11 +94,13 @@ def _build_yearmonth_list(start_ym: str, end_ym: str) -> list[str]:
 
 
 @st.cache_data(show_spinner=False, ttl=3600)
-def fetch_api_data(start_ym: str, end_ym: str) -> pd.DataFrame:
-    """API에서 서울시 전 자치구 실거래 데이터를 조회하여 DataFrame으로 반환."""
-    service_key = os.getenv("MOLIT_API_KEY", "")
+def fetch_api_data(start_ym: str, end_ym: str, service_key: str) -> pd.DataFrame:
+    """API에서 서울시 전 자치구 실거래 데이터를 조회하여 DataFrame으로 반환.
+
+    service_key 를 인자로 받아 캐시 키에 포함시킨다(키 변경 시 재조회).
+    """
     if not service_key:
-        st.error("⚠️ .env 파일에 MOLIT_API_KEY가 설정되지 않았습니다.")
+        st.error("⚠️ MOLIT_API_KEY가 없습니다. 사이드바에서 키를 입력해주세요.")
         return pd.DataFrame()
 
     yearmonths = _build_yearmonth_list(start_ym, end_ym)

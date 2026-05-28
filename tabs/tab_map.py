@@ -1,5 +1,3 @@
-import os
-
 import pandas as pd
 import streamlit as st
 
@@ -9,46 +7,16 @@ from utils import fmt_price
 def render_tab_map(df_area: pd.DataFrame, selected_area: str):
     st.subheader("🗺️ 아파트 지도 보기")
 
-    # ─── API 키 확인 ─────────────────────────────────────────────
-    api_key = None
-    try:
-        api_key = st.secrets.get("KAKAO_API_KEY")
-    except Exception:
-        pass
+    # ─── API 키 확인 (세션 입력 > secrets > .env) ────────────────
+    from api_keys import get_api_key
+
+    api_key = get_api_key("KAKAO_API_KEY")
     if not api_key:
-        api_key = os.environ.get("KAKAO_API_KEY")
-
-    if not api_key:
-        st.warning("카카오 API 키가 설정되지 않았습니다.")
-        with st.expander("🔑 카카오 API 키 설정 방법", expanded=True):
-            st.markdown("""
-**카카오 REST API 키 발급 순서:**
-
-1. [Kakao Developers](https://developers.kakao.com/) 접속 → 카카오 계정으로 로그인
-2. 상단 **'내 애플리케이션'** 클릭 → **'애플리케이션 추가하기'**
-3. 앱 이름 입력 (예: `서울아파트분석`) → 생성
-4. 생성된 앱 클릭 → **'앱 키'** 탭에서 **'REST API 키'** 복사
-
-**설정 방법 (택1):**
-
-**방법 A)** 프로젝트 루트에 `.env` 파일 생성:
-```
-KAKAO_API_KEY=여기에_REST_API_키_붙여넣기
-```
-
-**방법 B)** `.streamlit/secrets.toml` 파일 생성:
-```
-KAKAO_API_KEY = "여기에_REST_API_키_붙여넣기"
-```
-            """)
-
-        api_key = st.text_input(
-            "또는 여기에 REST API 키 직접 입력 (테스트용):",
-            type="password",
-            key="kakao_api_input",
+        st.warning(
+            "카카오 API 키가 없습니다. 사이드바 **'🔑 API 키 설정'** 에서 "
+            "REST API 키를 입력하면 지도가 표시됩니다."
         )
-        if not api_key:
-            return
+        return
 
     # ─── 필터: 연도, 구, 보기 모드 ──────────────────────────────
     col1, col2, col3 = st.columns([1, 1, 1])

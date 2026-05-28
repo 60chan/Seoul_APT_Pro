@@ -52,7 +52,16 @@ MOLIT_API_KEY=발급받은_공공데이터포털_인코딩_서비스키
 
 > `.env` 는 `.gitignore` 로 제외되어 깃에 올라가지 않습니다. 실제 키를 커밋하지 마세요.
 
-### 3) (선택) 카카오 키만 secrets.toml 로
+### 3) 웹에서 쓸 때 — 앱에서 직접 입력 (.env 불필요)
+
+배포본/웹에서는 `.env` 없이도 됩니다. 앱 사이드바의 **"🔑 API 키 설정"** 을 열고
+`MOLIT_API_KEY`, `KAKAO_API_KEY` 를 붙여넣으면 즉시 적용됩니다.
+입력값은 해당 브라우저 세션에만 보관되어 다른 사용자와 섞이지 않습니다.
+
+우선순위는 **앱 입력값 > secrets > .env** 입니다. (Streamlit Cloud 배포 시
+Settings → Secrets 에 키를 넣어두면 입력 없이도 자동 인식됩니다.)
+
+### 4) (선택) 카카오 키만 secrets.toml 로
 
 지도 키는 `.env` 대신 `.streamlit/secrets.toml` 로도 인식됩니다
 (`.streamlit/secrets.toml.example` 참고). 단 `MOLIT_API_KEY` 는 `.env`(또는 OS 환경변수)에 있어야 합니다.

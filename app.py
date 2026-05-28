@@ -3,6 +3,7 @@ from dotenv import load_dotenv
 
 from config import PAGE_TITLE, PAGE_ICON, LAYOUT, AREA_CATEGORIES
 from data_loader import load_data
+from api_keys import render_key_inputs, get_api_key
 
 # .env 파일 로드 (카카오 API 키 등)
 load_dotenv()
@@ -18,10 +19,20 @@ def main():
     if "selected_complexes" not in st.session_state:
         st.session_state.selected_complexes = []
 
+    # ─── API 키 입력 (load_data 전에 렌더해야 키가 즉시 반영됨) ───
+    with st.sidebar:
+        with st.expander(
+            "🔑 API 키 설정", expanded=not get_api_key("MOLIT_API_KEY")
+        ):
+            render_key_inputs()
+
     # 데이터 로딩
     df_all = load_data()
     if df_all.empty:
-        st.error("데이터를 불러오지 못했습니다. 데이터 경로를 확인해주세요.")
+        st.warning(
+            "표시할 데이터가 없습니다. 사이드바 **'🔑 API 키 설정'** 에서 "
+            "`MOLIT_API_KEY` 를 입력하면 API로 최신 실거래가를 불러옵니다."
+        )
         return
 
     # ─── 사이드바 ──────────────────────────────────────────────────
