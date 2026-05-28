@@ -7,10 +7,26 @@ import streamlit as st
 from config import DATA_DIR, YEARS
 from utils import get_area_cat
 
+# 정제된 전체 데이터 캐시 (build_data.py 로 생성). 웹 배포 시 CSV 대신 이걸 로드.
+PARQUET_PATH = os.path.join(os.path.dirname(__file__), "data", "seoul_apt_trades.parquet")
 
-@st.cache_data(show_spinner="📂 CSV 데이터 로딩 중...")
+# parquet 저장/로드에 필요한 컬럼 (앱에서 실제 사용하는 것만)
+KEEP_COLS = [
+    "거래금액(만원)", "건축년도", "단지명", "전용면적(㎡)", "층",
+    "도로명", "계약일", "계약년월", "구", "동", "_년도", "면적구간", "_소스",
+]
+
+
+@st.cache_data(show_spinner="📂 데이터 로딩 중...")
 def _load_csv_data() -> pd.DataFrame:
-    """기존 CSV 파일에서 데이터 로드."""
+    """전체 데이터 로드. parquet 가 있으면 우선 사용(웹), 없으면 CSV 폴더에서 읽음(로컬)."""
+    if os.path.exists(PARQUET_PATH):
+        return pd.read_parquet(PARQUET_PATH)
+    return _read_csv_dir()
+
+
+def _read_csv_dir() -> pd.DataFrame:
+    """CSV 폴더(DATA_DIR)에서 연도별 파일을 읽어 정제."""
     dfs = []
     for year in YEARS:
         path = os.path.join(DATA_DIR, f"아파트(매매)_실거래가_{year}.csv")

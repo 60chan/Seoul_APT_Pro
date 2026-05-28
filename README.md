@@ -78,7 +78,17 @@ streamlit run app.py
 
 ## 데이터
 
-- **최신 데이터**: 실행 시 `MOLIT_API_KEY` 로 최근 월 데이터를 API로 자동 보충합니다.
-- **과거 데이터(2006~)**: `config.py` 의 `DATA_DIR`(`../03. Real-estate_Seoul/매매실거래가/`)
-  에 있는 연도별 CSV에서 로드합니다. 이 CSV는 용량 문제로 레포에 포함되지 않습니다.
-  CSV가 없으면 API로 받은 최근 3개월만 표시됩니다.
+- **과거 데이터(2006~2025)**: 정제된 전체 거래(약 110만 건)를 압축 parquet 한 개
+  (`data/seoul_apt_trades.parquet`, ~10MB)로 레포에 포함합니다. 웹/로컬 어디서나 즉시 로드됩니다.
+- **최신 데이터**: 실행 시 `MOLIT_API_KEY` 로 parquet 이후 월(2026~)을 API로 자동 보충합니다.
+
+### 데이터 갱신 (parquet 재생성)
+
+원본 CSV(`config.py` 의 `DATA_DIR` = `../03. Real-estate_Seoul/매매실거래가/`)가 갱신되면
+아래로 parquet 을 다시 만들어 커밋합니다. (로컬에 CSV 폴더가 있어야 함)
+
+```bash
+py build_data.py
+```
+
+parquet 이 있으면 그걸 쓰고, 없으면 CSV 폴더에서 직접 읽습니다(로컬 폴백).
